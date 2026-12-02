@@ -2,18 +2,21 @@ import { createBrowserRouter, RouterProvider } from 'react-router'
 import { Toaster } from 'sonner'
 import { AuthLayoutRoute } from './components/layout/AuthLayoutRoute'
 import { PublicLayout } from './components/layout/PublicLayout'
-import { GuestOnly } from './components/routing/RouteGuards'
+import { GuestOnly, RequireAuth } from './components/routing/RouteGuards'
 import { AuthProvider } from './context/AuthContext'
 import { LoginPage } from './pages/auth/LoginPage'
 import { RegisterPage } from './pages/auth/RegisterPage'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { CourseDetailsPage } from './pages/courses/CourseDetailsPage'
+import { CoursesPage } from './pages/courses/CoursesPage'
+import { MyEnrollmentsPage } from './pages/student/MyEnrollmentsPage'
 
 /**
  * Routes are grouped by area so each section stays separate:
- *   public site      /  (home)
+ *   public site      /  (home), /courses, /courses/:id
  *   authentication   /login, /register
- *   student area     added in Phase 6
+ *   student area     /my-enrollments (STUDENT only)
  *   admin area       added in Phase 7
  */
 const router = createBrowserRouter([
@@ -21,6 +24,16 @@ const router = createBrowserRouter([
     element: <PublicLayout />,
     children: [
       { index: true, element: <HomePage /> },
+      { path: 'courses', element: <CoursesPage /> },
+      { path: 'courses/:id', element: <CourseDetailsPage /> },
+      {
+        path: 'my-enrollments',
+        element: (
+          <RequireAuth role="STUDENT">
+            <MyEnrollmentsPage />
+          </RequireAuth>
+        ),
+      },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

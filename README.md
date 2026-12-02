@@ -17,8 +17,8 @@ The project is built in phases, and each phase is pushed to GitHub when it is fi
 | 3 | **Enrollment Service** (enroll, my enrollments, talks to Course Service) | ✅ Done |
 | 4 | **API Gateway** (one address for the frontend) | ✅ Done |
 | 5 | **Frontend foundation**: design system, layouts, home, login and register | ✅ Done |
-| 6 | **Student pages**: course catalogue, course details, enroll, My Enrollments | ⏳ Next |
-| 7 | **Admin area**: dashboard, course management, enrollments, students | ⏳ |
+| 6 | **Student pages**: course catalogue, course details, enroll, My Enrollments | ✅ Done |
+| 7 | **Admin area**: dashboard, course management, enrollments, students | ⏳ Next |
 | 8 | **Docs**: API reference, test results, screenshots | ⏳ |
 
 ---
@@ -205,6 +205,10 @@ The login page has **Student demo** and **Admin demo** buttons that fill these i
 | Public | Home: hero search, categories, latest courses, how it works | `/` |
 | Auth | Login, with validation and demo-account shortcuts | `/login` |
 | Auth | Register, with live password rules | `/register` |
+| Public | **Course catalogue**: live search, category chips, level filter. Filters are kept in the URL so searches can be shared. | `/courses?keyword=java&category=Programming` |
+| Public | **Course details**: description, facts, fee card, related courses | `/courses/:id` |
+| Student | **Enroll** button on the details page. It changes to "You're enrolled" afterwards, and guests are asked to log in first. | `/courses/:id` |
+| Student | **My Enrollments / My Learning**: active, cancelled and all tabs, stats, cancel with a confirmation dialog | `/my-enrollments` |
 | Any | Friendly 404 page | any unknown address |
 
 ---
@@ -320,7 +324,7 @@ cd frontend && npm test        # frontend
 
 | Service | Tests | Covers |
 |---------|------:|--------|
-| **frontend** | 6 | login and register **form validation**, failed login shows the server message, successful login stores the session and redirects, server field errors shown next to the field |
+| **frontend** | 10 | course search (debounced) and category filter, guest sees "Log in to enroll", **student enrolls successfully**, login and register **form validation**, failed login shows the server message, successful login stores the session and redirects, server field errors shown next to the field |
 | auth-service | 12 | register success and validation errors, duplicate email, **successful and failed login**, token required, admin-only endpoints, BCrypt and JWT checks |
 | enrollment-service | 12 | **successful enrollment**, duplicate (409), unknown course (404), Course Service down (503), privacy rules, token and role checks, validation, cancel then re-enroll, stats, and the real HTTP call to the Course Service (MockRestServiceServer) |
 | api-gateway | 1 | gateway starts, with one route per service |
