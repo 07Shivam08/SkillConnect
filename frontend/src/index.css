@@ -1,0 +1,100 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------
+   SkillConnect design tokens
+   brand  = royal blue (primary actions, links, focus)
+   accent = warm coral (highlights, small badges - used sparingly)
+   ink    = deep navy (hero sections, admin sidebar, headings)
+------------------------------------------------------------------- */
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans Variable', 'Inter Variable', ui-sans-serif, sans-serif;
+
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #dfe6ff;
+  --color-brand-200: #c3cfff;
+  --color-brand-300: #9cafff;
+  --color-brand-400: #7088ff;
+  --color-brand-500: #4c6fff;
+  --color-brand-600: #3651f0;
+  --color-brand-700: #2a3fd2;
+  --color-brand-800: #2536a8;
+  --color-brand-900: #243384;
+
+  --color-accent-50: #fff4ed;
+  --color-accent-100: #ffe5d4;
+  --color-accent-400: #ff8a4c;
+  --color-accent-500: #ff6b2c;
+  --color-accent-600: #e85314;
+
+  --color-ink-50: #f6f7fb;
+  --color-ink-100: #eceef5;
+  --color-ink-200: #dde1ec;
+  --color-ink-300: #c2c8d8;
+  --color-ink-400: #8d95ab;
+  --color-ink-500: #646c84;
+  --color-ink-600: #4a5168;
+  --color-ink-700: #353b51;
+  --color-ink-800: #1d2238;
+  --color-ink-900: #121730;
+  --color-ink-950: #0b1230;
+
+  --shadow-soft: 0 1px 2px rgb(16 24 64 / 0.04), 0 4px 16px -4px rgb(16 24 64 / 0.08);
+  --shadow-lift: 0 2px 4px rgb(16 24 64 / 0.04), 0 16px 40px -12px rgb(16 24 64 / 0.18);
+
+  --animate-fade-up: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.25s ease-out both;
+  --animate-scale-in: scale-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes scale-in {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1); }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    @apply bg-ink-50 text-ink-800 font-sans;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display text-ink-900 tracking-tight;
+  }
+  ::selection {
+    @apply bg-brand-200 text-ink-900;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+}
+
+@layer utilities {
+  /* Subtle dotted grid used behind dark hero sections */
+  .bg-grid {
+    background-image: radial-gradient(rgb(255 255 255 / 0.09) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -16,8 +16,8 @@ The project is built in phases, and each phase is pushed to GitHub when it is fi
 | 2 | **Course Service** (add, update, delete, list, search courses) | ✅ Done |
 | 3 | **Enrollment Service** (enroll, my enrollments, talks to Course Service) | ✅ Done |
 | 4 | **API Gateway** (one address for the frontend) | ✅ Done |
-| 5 | **Frontend foundation**: design system, layouts, login and register | ⏳ Next |
-| 6 | **Student pages**: course catalogue, course details, enroll, My Enrollments | ⏳ |
+| 5 | **Frontend foundation**: design system, layouts, home, login and register | ✅ Done |
+| 6 | **Student pages**: course catalogue, course details, enroll, My Enrollments | ⏳ Next |
 | 7 | **Admin area**: dashboard, course management, enrollments, students | ⏳ |
 | 8 | **Docs**: API reference, test results, screenshots | ⏳ |
 
@@ -50,12 +50,12 @@ The project is built in phases, and each phase is pushed to GitHub when it is fi
 
 | Layer | Technology |
 |-------|------------|
-| Frontend | React, React Router, Vite *(Phase 5)* |
+| Frontend | React 19, TypeScript, React Router, Vite, Tailwind CSS 4, React Hook Form + Zod (validation), Axios, Lucide icons, Sonner (toasts) |
 | Backend | Java 21, Spring Boot 4.2, Spring Web MVC, Spring Data JPA, Spring Security, Bean Validation |
 | Auth | JWT (JJWT 0.13), BCrypt password hashing |
 | Gateway | Spring Cloud Gateway 2026.0 (WebFlux) |
 | Database | PostgreSQL (H2 in-memory for tests) |
-| Testing | JUnit 5, Mockito, Spring MockMvc |
+| Testing | JUnit 5, Mockito, Spring MockMvc (backend) · Vitest, Testing Library (frontend) |
 | Build | Maven (wrapper included, so Maven does not need to be installed) |
 
 ---
@@ -77,7 +77,7 @@ SkillConnect/
 │   └── seed.sql               ← sample admin, student and 12 courses
 ├── scripts/                   ← start-backend / stop-backend helpers
 ├── docs/                      ← API docs, test results, screenshots (Phase 8)
-└── frontend/                  ← React app (Phase 5)
+└── frontend/                  ← React app (see frontend/README.md)
 ```
 
 ---
@@ -90,7 +90,7 @@ SkillConnect/
 |------|---------|-----------|
 | Java JDK | 21 or newer | `java -version` |
 | PostgreSQL | 14 or newer | `psql --version` |
-| Node.js *(for the frontend, Phase 5)* | 20 or newer | `node -v` |
+| Node.js | 20.19 or newer | `node -v` |
 
 Maven is **not** required, because the project includes the Maven wrapper (`mvnw`).
 
@@ -177,12 +177,35 @@ From the `backend` folder:
 | Course Service | 8082 | http://localhost:8082/actuator/health |
 | Enrollment Service | 8083 | http://localhost:8083/actuator/health |
 
+## Running the frontend
+
+With the backend running, open a new terminal:
+
+```bash
+cd frontend
+npm install      # first time only
+npm run dev
+```
+
+Then open **http://localhost:5173**.
+
 ### Demo accounts (created automatically)
 
 | Role | Email | Password |
 |------|-------|----------|
 | Admin | `admin@skillconnect.com` | `Admin@123` |
 | Student | `student@skillconnect.com` | `Student@123` |
+
+The login page has **Student demo** and **Admin demo** buttons that fill these in for you.
+
+### Pages so far
+
+| Section | Page | Address |
+|---------|------|---------|
+| Public | Home: hero search, categories, latest courses, how it works | `/` |
+| Auth | Login, with validation and demo-account shortcuts | `/login` |
+| Auth | Register, with live password rules | `/register` |
+| Any | Friendly 404 page | any unknown address |
 
 ---
 
@@ -291,12 +314,13 @@ For "My Enrollments", the course details for all rows come from **one** batch ca
 ## Tests
 
 ```bash
-cd backend
-./mvnw test
+cd backend && ./mvnw test      # backend
+cd frontend && npm test        # frontend
 ```
 
 | Service | Tests | Covers |
 |---------|------:|--------|
+| **frontend** | 6 | login and register **form validation**, failed login shows the server message, successful login stores the session and redirects, server field errors shown next to the field |
 | auth-service | 12 | register success and validation errors, duplicate email, **successful and failed login**, token required, admin-only endpoints, BCrypt and JWT checks |
 | enrollment-service | 12 | **successful enrollment**, duplicate (409), unknown course (404), Course Service down (503), privacy rules, token and role checks, validation, cancel then re-enroll, stats, and the real HTTP call to the Course Service (MockRestServiceServer) |
 | api-gateway | 1 | gateway starts, with one route per service |
