@@ -14,8 +14,8 @@ The project is built in phases, and each phase is pushed to GitHub when it is fi
 |------:|--------------|:------:|
 | 1 | Project setup, database script, shared security module, **Auth Service** (register, login, JWT, roles) | ✅ Done |
 | 2 | **Course Service** (add, update, delete, list, search courses) | ✅ Done |
-| 3 | **Enrollment Service** (enroll, my enrollments, talks to Course Service) | ⏳ Next |
-| 4 | **API Gateway** (one address for the frontend) | ⏳ |
+| 3 | **Enrollment Service** (enroll, my enrollments, talks to Course Service) | ✅ Done |
+| 4 | **API Gateway** (one address for the frontend) | ⏳ Next |
 | 5 | **Frontend foundation**: design system, layouts, login and register | ⏳ |
 | 6 | **Student pages**: course catalogue, course details, enroll, My Enrollments | ⏳ |
 | 7 | **Admin area**: dashboard, course management, enrollments, students | ⏳ |
@@ -69,7 +69,8 @@ SkillConnect/
 │   ├── mvnw, mvnw.cmd         ← Maven wrapper (no Maven install needed)
 │   ├── common/                ← shared code: JWT check, security helpers, error format
 │   ├── auth-service/          ← register / login / users            (port 8081)
-│   └── course-service/        ← course catalogue + search           (port 8082)
+│   ├── course-service/        ← course catalogue + search           (port 8082)
+│   └── enrollment-service/    ← enrollments, calls course-service   (port 8083)
 ├── database/
 │   ├── schema.sql             ← creates the users, courses and enrollments tables
 │   └── seed.sql               ← sample admin, student and 12 courses
@@ -138,6 +139,7 @@ From the `backend` folder:
 # start each service in its own terminal
 ./mvnw -pl auth-service spring-boot:run       # http://localhost:8081
 ./mvnw -pl course-service spring-boot:run     # http://localhost:8082
+./mvnw -pl enrollment-service spring-boot:run # http://localhost:8083
 ```
 
 **No PostgreSQL yet?** Run a service with the in-memory `h2` profile. The data is lost when the service stops.
@@ -207,6 +209,31 @@ Course body:
 
 `level` must be `BEGINNER`, `INTERMEDIATE` or `ADVANCED`. 12 sample courses are added automatically when the table is empty.
 
+### Enrollment Service (port 8083)
+
+All endpoints need a token.
+
+| Method | Endpoint | Who | What it does |
+|--------|----------|-----|--------------|
+| POST | `/api/enrollments` | Student | Enroll the logged-in student. Body: `{"courseId": 3}` |
+| GET | `/api/enrollments/student/{studentId}` | That student or admin | A student's enrollments, with live course details |
+| GET | `/api/enrollments/my` | Logged in | Shortcut for "my enrollments" |
+| GET | `/api/enrollments/check?courseId=3` | Logged in | Is the student already enrolled? (`studentId` is optional, admins only) |
+| PATCH | `/api/enrollments/{id}/cancel` | Owner or admin | Cancel an enrollment |
+| GET | `/api/enrollments` | Admin | All enrollments |
+| GET | `/api/enrollments/stats` | Admin | Total, active and cancelled counts, and how many students are enrolled |
+
+**How the Enrollment Service talks to the Course Service.** When a student enrolls, the Enrollment Service calls `GET /api/courses/{id}` on the Course Service with Spring's **RestClient**.
+
+| Course Service answer | Enrollment Service response |
+|-----------------------|-----------------------------|
+| `200 OK` | Saves the enrollment and returns `201 Created` |
+| `404 Not Found` | `404 "Course 99 does not exist"` |
+| Down or erroring | `503 Service Unavailable` with a friendly message |
+| Already enrolled | `409 Conflict` |
+
+For "My Enrollments", the course details for all rows come from **one** batch call (`/api/courses/batch?ids=...`). If the Course Service is down, the list still loads, just without the extra details.
+
 **Every error has the same shape:**
 
 ```json
@@ -232,4 +259,5 @@ cd backend
 | Service | Tests | Covers |
 |---------|------:|--------|
 | auth-service | 12 | register success and validation errors, duplicate email, **successful and failed login**, token required, admin-only endpoints, BCrypt and JWT checks |
+| enrollment-service | 12 | **successful enrollment**, duplicate (409), unknown course (404), Course Service down (503), privacy rules, token and role checks, validation, cancel then re-enroll, stats, and the real HTTP call to the Course Service (MockRestServiceServer) |
 | course-service | 7 | **create and retrieve a course**, students and anonymous users blocked, validation errors, duplicate title, update then delete, search by keyword and category, batch lookup |
