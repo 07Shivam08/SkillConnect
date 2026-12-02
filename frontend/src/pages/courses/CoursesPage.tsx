@@ -101,7 +101,7 @@ export function CoursesPage() {
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         {/* Filters */}
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" role="group" aria-label="Filter by category">
             <CategoryChip label="All" active={!category} onClick={() => updateParam('category', '')} />
             {(categories.data ?? []).map((c) => (
               <CategoryChip key={c} label={c} active={category === c} onClick={() => updateParam('category', category === c ? '' : c)} />
