@@ -15,8 +15,8 @@ The project is built in phases, and each phase is pushed to GitHub when it is fi
 | 1 | Project setup, database script, shared security module, **Auth Service** (register, login, JWT, roles) | ✅ Done |
 | 2 | **Course Service** (add, update, delete, list, search courses) | ✅ Done |
 | 3 | **Enrollment Service** (enroll, my enrollments, talks to Course Service) | ✅ Done |
-| 4 | **API Gateway** (one address for the frontend) | ⏳ Next |
-| 5 | **Frontend foundation**: design system, layouts, login and register | ⏳ |
+| 4 | **API Gateway** (one address for the frontend) | ✅ Done |
+| 5 | **Frontend foundation**: design system, layouts, login and register | ⏳ Next |
 | 6 | **Student pages**: course catalogue, course details, enroll, My Enrollments | ⏳ |
 | 7 | **Admin area**: dashboard, course management, enrollments, students | ⏳ |
 | 8 | **Docs**: API reference, test results, screenshots | ⏳ |
@@ -29,7 +29,7 @@ The project is built in phases, and each phase is pushed to GitHub when it is fi
              React app (browser)  :5173
                         │
                         ▼
-              API Gateway  :8080          ← single entry point (Phase 4)
+              API Gateway  :8080          ← single entry point
           ┌─────────────┼──────────────┐
           ▼             ▼              ▼
   Auth Service    Course Service   Enrollment Service
@@ -51,9 +51,9 @@ The project is built in phases, and each phase is pushed to GitHub when it is fi
 | Layer | Technology |
 |-------|------------|
 | Frontend | React, React Router, Vite *(Phase 5)* |
-| Backend | Java 21, Spring Boot 4.1, Spring Web MVC, Spring Data JPA, Spring Security, Bean Validation |
+| Backend | Java 21, Spring Boot 4.2, Spring Web MVC, Spring Data JPA, Spring Security, Bean Validation |
 | Auth | JWT (JJWT 0.13), BCrypt password hashing |
-| Gateway | Spring Cloud Gateway 2026.0 *(Phase 4)* |
+| Gateway | Spring Cloud Gateway 2026.0 (WebFlux) |
 | Database | PostgreSQL (H2 in-memory for tests) |
 | Testing | JUnit 5, Mockito, Spring MockMvc |
 | Build | Maven (wrapper included, so Maven does not need to be installed) |
@@ -70,10 +70,12 @@ SkillConnect/
 │   ├── common/                ← shared code: JWT check, security helpers, error format
 │   ├── auth-service/          ← register / login / users            (port 8081)
 │   ├── course-service/        ← course catalogue + search           (port 8082)
-│   └── enrollment-service/    ← enrollments, calls course-service   (port 8083)
+│   ├── enrollment-service/    ← enrollments, calls course-service   (port 8083)
+│   └── api-gateway/           ← routes /api/** to the right service (port 8080)
 ├── database/
 │   ├── schema.sql             ← creates the users, courses and enrollments tables
 │   └── seed.sql               ← sample admin, student and 12 courses
+├── scripts/                   ← start-backend / stop-backend helpers
 ├── docs/                      ← API docs, test results, screenshots (Phase 8)
 └── frontend/                  ← React app (Phase 5)
 ```
@@ -130,23 +132,50 @@ All settings can be changed with environment variables:
 
 ## Running the backend
 
+### Easiest: one command
+
+From the project root:
+
+```powershell
+# Windows PowerShell
+.\scripts\start-backend.ps1          # with PostgreSQL
+.\scripts\start-backend.ps1 -H2      # no PostgreSQL needed (in-memory demo data)
+```
+
+```bash
+# macOS / Linux / Git Bash
+./scripts/start-backend.sh           # with PostgreSQL
+./scripts/start-backend.sh --h2      # no PostgreSQL needed
+./scripts/stop-backend.sh            # stop everything
+```
+
+The script builds the project and starts all four services. After about 20 seconds the API is ready at **http://localhost:8080**.
+
+### Manually (one terminal per service)
+
 From the `backend` folder:
 
 ```bash
-# build everything and run all tests
-./mvnw clean verify            # Windows: mvnw.cmd clean verify
+# 1. build everything and run all tests (do this once)
+./mvnw clean install                 # Windows: mvnw.cmd clean install
 
-# start each service in its own terminal
+# 2. start each service in its own terminal
 ./mvnw -pl auth-service spring-boot:run       # http://localhost:8081
 ./mvnw -pl course-service spring-boot:run     # http://localhost:8082
 ./mvnw -pl enrollment-service spring-boot:run # http://localhost:8083
+./mvnw -pl api-gateway spring-boot:run        # http://localhost:8080  <- the frontend uses this
 ```
 
-**No PostgreSQL yet?** Run a service with the in-memory `h2` profile. The data is lost when the service stops.
+**No PostgreSQL yet?** Add `-Dspring-boot.run.profiles=h2` to the three service commands (not the gateway). They will use an in-memory database, and the data is lost when they stop.
 
-```bash
-./mvnw -pl auth-service spring-boot:run -Dspring-boot.run.profiles=h2
-```
+### Service addresses
+
+| Service | Port | Health check |
+|---------|------|--------------|
+| **API Gateway** | **8080** | http://localhost:8080/actuator/health |
+| Auth Service | 8081 | http://localhost:8081/actuator/health |
+| Course Service | 8082 | http://localhost:8082/actuator/health |
+| Enrollment Service | 8083 | http://localhost:8083/actuator/health |
 
 ### Demo accounts (created automatically)
 
@@ -158,6 +187,16 @@ From the `backend` folder:
 ---
 
 ## API so far
+
+All endpoints are available through the gateway at **http://localhost:8080**. The gateway routes each one to the right service:
+
+| Path | Goes to |
+|------|---------|
+| `/api/auth/**`, `/api/users/**` | Auth Service (8081) |
+| `/api/courses/**` | Course Service (8082) |
+| `/api/enrollments/**` | Enrollment Service (8083) |
+
+The gateway also handles **CORS**, so the React app on `http://localhost:5173` can call the API. Allowed origins can be changed with `CORS_ALLOWED_ORIGINS`.
 
 ### Auth Service (port 8081)
 
@@ -173,7 +212,7 @@ From the `backend` folder:
 **Try it:**
 
 ```bash
-curl -X POST http://localhost:8081/api/auth/login \
+curl -X POST http://localhost:8080/api/auth/login \
      -H "Content-Type: application/json" \
      -d '{"email":"admin@skillconnect.com","password":"Admin@123"}'
 ```
@@ -260,4 +299,5 @@ cd backend
 |---------|------:|--------|
 | auth-service | 12 | register success and validation errors, duplicate email, **successful and failed login**, token required, admin-only endpoints, BCrypt and JWT checks |
 | enrollment-service | 12 | **successful enrollment**, duplicate (409), unknown course (404), Course Service down (503), privacy rules, token and role checks, validation, cancel then re-enroll, stats, and the real HTTP call to the Course Service (MockRestServiceServer) |
+| api-gateway | 1 | gateway starts, with one route per service |
 | course-service | 7 | **create and retrieve a course**, students and anonymous users blocked, validation errors, duplicate title, update then delete, search by keyword and category, batch lookup |
