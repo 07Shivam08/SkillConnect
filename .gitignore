@@ -1,0 +1,28 @@
+# --- AI assistant files (never commit) ---
+CLAUDE.md
+**/CLAUDE.md
+.claude/
+
+# --- Java / Maven ---
+target/
+*.class
+*.log
+!.mvn/wrapper/maven-wrapper.properties
+
+# --- Node / React ---
+node_modules/
+dist/
+coverage/
+*.local
+
+# --- IDE / OS ---
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# --- Secrets ---
+.env
+.env.*
+!.env.example
