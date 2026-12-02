@@ -7,6 +7,20 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: { port: 5173 },
+  build: {
+    rolldownOptions: {
+      output: {
+        // Split third-party code into its own cacheable chunks.
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules[\/](react|react-dom|react-router|scheduler)[\/]/ },
+            { name: 'forms', test: /node_modules[\/](zod|react-hook-form|@hookform)[\/]/ },
+            { name: 'vendor', test: /node_modules[\/]/ },
+          ],
+        },
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     globals: true,

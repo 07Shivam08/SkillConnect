@@ -1,5 +1,7 @@
+import { lazy } from 'react'
 import { createBrowserRouter, RouterProvider } from 'react-router'
 import { Toaster } from 'sonner'
+import { AdminLayout } from './components/layout/AdminLayout'
 import { AuthLayoutRoute } from './components/layout/AuthLayoutRoute'
 import { PublicLayout } from './components/layout/PublicLayout'
 import { GuestOnly, RequireAuth } from './components/routing/RouteGuards'
@@ -17,8 +19,15 @@ import { MyEnrollmentsPage } from './pages/student/MyEnrollmentsPage'
  *   public site      /  (home), /courses, /courses/:id
  *   authentication   /login, /register
  *   student area     /my-enrollments (STUDENT only)
- *   admin area       added in Phase 7
+ *   admin area       /admin/** (ADMIN only, separate sidebar layout)
  */
+// The admin area is only downloaded when an admin opens it (code splitting).
+const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })))
+const AdminCoursesPage = lazy(() => import('./pages/admin/AdminCoursesPage').then((m) => ({ default: m.AdminCoursesPage })))
+const CourseFormPage = lazy(() => import('./pages/admin/CourseFormPage').then((m) => ({ default: m.CourseFormPage })))
+const AdminEnrollmentsPage = lazy(() => import('./pages/admin/AdminEnrollmentsPage').then((m) => ({ default: m.AdminEnrollmentsPage })))
+const AdminStudentsPage = lazy(() => import('./pages/admin/AdminStudentsPage').then((m) => ({ default: m.AdminStudentsPage })))
+
 const router = createBrowserRouter([
   {
     element: <PublicLayout />,
@@ -35,6 +44,22 @@ const router = createBrowserRouter([
         ),
       },
       { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+  {
+    path: 'admin',
+    element: (
+      <RequireAuth role="ADMIN">
+        <AdminLayout />
+      </RequireAuth>
+    ),
+    children: [
+      { index: true, element: <AdminDashboardPage /> },
+      { path: 'courses', element: <AdminCoursesPage /> },
+      { path: 'courses/new', element: <CourseFormPage /> },
+      { path: 'courses/:id/edit', element: <CourseFormPage /> },
+      { path: 'enrollments', element: <AdminEnrollmentsPage /> },
+      { path: 'students', element: <AdminStudentsPage /> },
     ],
   },
   {
