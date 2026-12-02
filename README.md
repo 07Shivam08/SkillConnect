@@ -18,8 +18,8 @@ The project is built in phases, and each phase is pushed to GitHub when it is fi
 | 4 | **API Gateway** (one address for the frontend) | ✅ Done |
 | 5 | **Frontend foundation**: design system, layouts, home, login and register | ✅ Done |
 | 6 | **Student pages**: course catalogue, course details, enroll, My Enrollments | ✅ Done |
-| 7 | **Admin area**: dashboard, course management, enrollments, students | ⏳ Next |
-| 8 | **Docs**: API reference, test results, screenshots | ⏳ |
+| 7 | **Admin area**: dashboard, course management, enrollments, students | ✅ Done |
+| 8 | **Docs**: API reference, test results, screenshots | ⏳ Next |
 
 ---
 
@@ -198,7 +198,7 @@ Then open **http://localhost:5173**.
 
 The login page has **Student demo** and **Admin demo** buttons that fill these in for you.
 
-### Pages so far
+### Pages
 
 | Section | Page | Address |
 |---------|------|---------|
@@ -209,6 +209,13 @@ The login page has **Student demo** and **Admin demo** buttons that fill these i
 | Public | **Course details**: description, facts, fee card, related courses | `/courses/:id` |
 | Student | **Enroll** button on the details page. It changes to "You're enrolled" afterwards, and guests are asked to log in first. | `/courses/:id` |
 | Student | **My Enrollments / My Learning**: active, cancelled and all tabs, stats, cancel with a confirmation dialog | `/my-enrollments` |
+| Admin | **Dashboard**: stat tiles, most popular courses chart, recent enrollments | `/admin` |
+| Admin | **Course management**: searchable table, view, edit, delete (with a warning when students are enrolled) | `/admin/courses` |
+| Admin | **Add / edit course**: validated form with a live preview card | `/admin/courses/new`, `/admin/courses/:id/edit` |
+| Admin | **Enrollments**: every enrollment, search, status filter, cancel | `/admin/enrollments` |
+| Admin | **Students**: all accounts with role and active-enrollment count | `/admin/students` |
+
+The admin panel has its own sidebar layout, separate from the student site. Students who open an `/admin` address are redirected. The admin code is only downloaded when an admin opens it.
 | Any | Friendly 404 page | any unknown address |
 
 ---
@@ -324,7 +331,7 @@ cd frontend && npm test        # frontend
 
 | Service | Tests | Covers |
 |---------|------:|--------|
-| **frontend** | 10 | course search (debounced) and category filter, guest sees "Log in to enroll", **student enrolls successfully**, login and register **form validation**, failed login shows the server message, successful login stores the session and redirects, server field errors shown next to the field |
+| **frontend** | 14 | admin course form validation and successful create, admin-only route guard, course search (debounced) and category filter, guest sees "Log in to enroll", **student enrolls successfully**, login and register **form validation**, failed login shows the server message, successful login stores the session and redirects, server field errors shown next to the field |
 | auth-service | 12 | register success and validation errors, duplicate email, **successful and failed login**, token required, admin-only endpoints, BCrypt and JWT checks |
 | enrollment-service | 12 | **successful enrollment**, duplicate (409), unknown course (404), Course Service down (503), privacy rules, token and role checks, validation, cancel then re-enroll, stats, and the real HTTP call to the Course Service (MockRestServiceServer) |
 | api-gateway | 1 | gateway starts, with one route per service |
