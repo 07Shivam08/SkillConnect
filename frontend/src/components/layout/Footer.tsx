@@ -1,7 +1,9 @@
 import { Link } from 'react-router'
+import { useAuth } from '../../context/AuthContext'
 import { Logo } from '../ui/Logo'
 
 export function Footer() {
+  const { user } = useAuth()
   return (
     <footer className="mt-auto border-t border-ink-200/70 bg-white">
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
@@ -13,12 +15,26 @@ export function Footer() {
           <Link to="/courses" className="hover:text-ink-900">
             Browse courses
           </Link>
-          <Link to="/register" className="hover:text-ink-900">
-            Create account
-          </Link>
-          <Link to="/login" className="hover:text-ink-900">
-            Log in
-          </Link>
+          {user?.role === 'STUDENT' && (
+            <Link to="/my-enrollments" className="hover:text-ink-900">
+              My Learning
+            </Link>
+          )}
+          {user?.role === 'ADMIN' && (
+            <Link to="/admin" className="hover:text-ink-900">
+              Admin panel
+            </Link>
+          )}
+          {!user && (
+            <>
+              <Link to="/register" className="hover:text-ink-900">
+                Create account
+              </Link>
+              <Link to="/login" className="hover:text-ink-900">
+                Log in
+              </Link>
+            </>
+          )}
         </nav>
       </div>
       <div className="border-t border-ink-100 py-5 text-center text-xs text-ink-400">
