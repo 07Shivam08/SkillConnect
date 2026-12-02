@@ -1,0 +1,32 @@
+# ------------------------------------------------------------
+#  Course Service  -  http://localhost:8082
+#  Every value can be overridden with an environment variable.
+# ------------------------------------------------------------
+server:
+  port: ${COURSE_SERVICE_PORT:8082}
+
+spring:
+  application:
+    name: course-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/skillconnect}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+  jpa:
+    hibernate:
+      ddl-auto: update          # creates/updates the "courses" table automatically
+    open-in-view: false
+
+app:
+  jwt:
+    # Must be identical in auth-service, course-service and enrollment-service.
+    secret: ${JWT_SECRET:rfH1PuMOgsKkqF+9UcFiJeIaugIImckAnPz6Y4zfJJMVy+LSsEucbmCTCDg7zO6V}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:120}
+  seed:
+    courses: true               # add 12 sample courses when the table is empty
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

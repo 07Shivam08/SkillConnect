@@ -13,8 +13,8 @@ The project is built in phases, and each phase is pushed to GitHub when it is fi
 | Phase | What it adds | Status |
 |------:|--------------|:------:|
 | 1 | Project setup, database script, shared security module, **Auth Service** (register, login, JWT, roles) | ✅ Done |
-| 2 | **Course Service** (add, update, delete, list, search courses) | ⏳ Next |
-| 3 | **Enrollment Service** (enroll, my enrollments, talks to Course Service) | ⏳ |
+| 2 | **Course Service** (add, update, delete, list, search courses) | ✅ Done |
+| 3 | **Enrollment Service** (enroll, my enrollments, talks to Course Service) | ⏳ Next |
 | 4 | **API Gateway** (one address for the frontend) | ⏳ |
 | 5 | **Frontend foundation**: design system, layouts, login and register | ⏳ |
 | 6 | **Student pages**: course catalogue, course details, enroll, My Enrollments | ⏳ |
@@ -68,7 +68,8 @@ SkillConnect/
 │   ├── pom.xml                ← parent build, builds every service
 │   ├── mvnw, mvnw.cmd         ← Maven wrapper (no Maven install needed)
 │   ├── common/                ← shared code: JWT check, security helpers, error format
-│   └── auth-service/          ← register / login / users            (port 8081)
+│   ├── auth-service/          ← register / login / users            (port 8081)
+│   └── course-service/        ← course catalogue + search           (port 8082)
 ├── database/
 │   ├── schema.sql             ← creates the users, courses and enrollments tables
 │   └── seed.sql               ← sample admin, student and 12 courses
@@ -134,8 +135,9 @@ From the `backend` folder:
 # build everything and run all tests
 ./mvnw clean verify            # Windows: mvnw.cmd clean verify
 
-# start the Auth Service (http://localhost:8081)
-./mvnw -pl auth-service spring-boot:run
+# start each service in its own terminal
+./mvnw -pl auth-service spring-boot:run       # http://localhost:8081
+./mvnw -pl course-service spring-boot:run     # http://localhost:8082
 ```
 
 **No PostgreSQL yet?** Run a service with the in-memory `h2` profile. The data is lost when the service stops.
@@ -176,6 +178,35 @@ curl -X POST http://localhost:8081/api/auth/login \
 
 Send the returned token on later requests as the header `Authorization: Bearer <token>`.
 
+### Course Service (port 8082)
+
+| Method | Endpoint | Who | What it does |
+|--------|----------|-----|--------------|
+| GET | `/api/courses` | Anyone | All courses, newest first. Optional filters: `?keyword=&category=&level=` |
+| GET | `/api/courses/search?keyword=java&category=Programming` | Anyone | Search by name, category, trainer or description |
+| GET | `/api/courses/{id}` | Anyone | One course (`404` if it does not exist) |
+| GET | `/api/courses/categories` | Anyone | List of category names |
+| GET | `/api/courses/batch?ids=1,2,3` | Anyone | Several courses at once (used by the Enrollment Service) |
+| POST | `/api/courses` | **Admin** | Add a course (`201`, or `409` if the title is already used) |
+| PUT | `/api/courses/{id}` | **Admin** | Update a course |
+| DELETE | `/api/courses/{id}` | **Admin** | Delete a course (`204`) |
+
+Course body:
+
+```json
+{
+  "title": "Spring Boot Microservices",
+  "category": "Programming",
+  "description": "Build production-style REST APIs with Spring Boot ...",
+  "duration": "10 weeks",
+  "trainer": "Rahul Mehta",
+  "fee": 7999.00,
+  "level": "INTERMEDIATE"
+}
+```
+
+`level` must be `BEGINNER`, `INTERMEDIATE` or `ADVANCED`. 12 sample courses are added automatically when the table is empty.
+
 **Every error has the same shape:**
 
 ```json
@@ -201,3 +232,4 @@ cd backend
 | Service | Tests | Covers |
 |---------|------:|--------|
 | auth-service | 12 | register success and validation errors, duplicate email, **successful and failed login**, token required, admin-only endpoints, BCrypt and JWT checks |
+| course-service | 7 | **create and retrieve a course**, students and anonymous users blocked, validation errors, duplicate title, update then delete, search by keyword and category, batch lookup |
