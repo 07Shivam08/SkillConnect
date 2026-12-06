@@ -63,6 +63,7 @@ backend/
 database/
   schema.sql        tables
   seed.sql          sample data (admin, student, 12 courses)
+deliverables/       API documentation, test cases and screenshots
 frontend/
 scripts/            helper scripts to start all backend services
 ```
@@ -173,6 +174,18 @@ cd frontend && npm test
 ```
 
 The backend tests cover the REST APIs of each service (login, validation, course CRUD and search, enrollment rules, role checks) and the call from the Enrollment Service to the Course Service. The frontend tests cover form validation, login and the enroll flow.
+
+## Deliverables
+
+| Item | Location |
+|------|----------|
+| Frontend source code | [`frontend/`](frontend) |
+| Backend microservices source code | [`backend/`](backend) |
+| Database scripts | [`database/schema.sql`](database/schema.sql), [`database/seed.sql`](database/seed.sql) |
+| API documentation | [`deliverables/API.md`](deliverables/API.md) |
+| Test cases and results | [`deliverables/TESTING.md`](deliverables/TESTING.md) |
+| Screenshots | [`deliverables/screenshots/`](deliverables/screenshots) |
+| Live demo | https://skillconnect-rho.vercel.app |
 
 ## Deployment
 
