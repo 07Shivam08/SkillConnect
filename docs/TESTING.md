@@ -130,3 +130,19 @@ These were run in Chrome against the running gateway and services.
 | Microservice communication | Enroll in course 999 through the gateway → `404 "Course 999 does not exist"` (decided by the Course Service) | ✅ Pass |
 | Role protection | Student POST /api/courses → 403; no token POST /api/enrollments → 401 | ✅ Pass |
 | CORS | Pre-flight from http://localhost:5173 → `Access-Control-Allow-Origin` returned by the gateway | ✅ Pass |
+
+---
+
+## Verified on real PostgreSQL (Neon, PostgreSQL 18.7)
+
+Run on 6 Dec 2026 against a fresh, empty Neon database, with the services configured only through `DATABASE_URL`.
+
+| Check | Result |
+|-------|--------|
+| `database/schema.sql` runs on an empty database | ✅ 3 tables created |
+| `database/seed.sql` loads the demo data | ✅ 2 users, 12 courses |
+| All 4 services start against PostgreSQL; Hibernate accepts the script's tables | ✅ no errors or warnings |
+| API checks through the gateway: browse, search, good and bad login, register, enroll, duplicate (409), unknown course (404), student blocked from creating courses (403), admin create, update and delete, stats | ✅ all as expected |
+| Browser student flow: register → search → enroll → My Learning → cancel | ✅ Pass |
+| Browser admin flow: login → validation → create → edit → delete → students list | ✅ Pass |
+| Rows checked directly in PostgreSQL afterwards (users, enrollments, courses) | ✅ data stored correctly; test rows removed afterwards |

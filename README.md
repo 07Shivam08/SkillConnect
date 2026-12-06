@@ -53,7 +53,7 @@ It is a full-stack project:
 * JWT login, BCrypt-hashed passwords, and STUDENT/ADMIN roles enforced in **every** service
 * The Enrollment Service **calls the Course Service over REST** to confirm a course exists
 * One JSON error format for every API, and friendly messages in the UI
-* 51 automated tests, plus end-to-end flows checked in a real browser
+* 51 automated tests, plus end-to-end flows checked in a real browser against **real PostgreSQL** (Neon)
 
 ---
 
