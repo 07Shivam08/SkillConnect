@@ -146,3 +146,23 @@ Run on 6 Dec 2026 against a fresh, empty Neon database, with the services config
 | Browser student flow: register → search → enroll → My Learning → cancel | ✅ Pass |
 | Browser admin flow: login → validation → create → edit → delete → students list | ✅ Pass |
 | Rows checked directly in PostgreSQL afterwards (users, enrollments, courses) | ✅ data stored correctly; test rows removed afterwards |
+
+---
+
+## Verified on the live deployment (7 Dec 2026)
+
+Website **https://skillconnect-rho.vercel.app** (Vercel) → gateway and services on Render → PostgreSQL on Neon.
+
+| Check | Result |
+|-------|--------|
+| All 4 Render services healthy | ✅ |
+| Live API test: every endpoint, 400/401/403/404/409 cases, roles, privacy, tampered token, admin add/edit/delete, CORS (own site allowed, other sites blocked) | ✅ 50 / 50 |
+| Every page address opens directly, including after a refresh (`/courses/3`, `/admin`, …) | ✅ |
+| Browser student flow on the live site: register → search → enroll → My Learning → cancel → /admin blocked | ✅ |
+| Browser admin flow on the live site: login → validation → add → edit → delete → students | ✅ |
+| Logged-out deep link → login → back to the page; wrong-password message; refresh keeps login; log out | ✅ |
+| 404 page, unknown course page, register validation | ✅ |
+| Mobile: menu works, no sideways scrolling | ✅ |
+| No JavaScript errors on any page | ✅ |
+
+Test accounts created by these runs were deleted from the database afterwards.

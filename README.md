@@ -6,7 +6,9 @@ It is a full-stack project:
 
 **React** frontend → **API Gateway** → **Spring Boot microservices** → **Spring Data JPA** → **PostgreSQL**
 
-> 🌐 **Live demo:** *coming soon — being deployed with Vercel (website) + Render (backend) + Neon (PostgreSQL). See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).*
+> 🌐 **Live demo: [skillconnect-rho.vercel.app](https://skillconnect-rho.vercel.app)**
+> Website on Vercel · 4 Spring Boot services on Render · PostgreSQL on Neon. Log in with the demo buttons on the login page.
+> *Free hosting sleeps when idle, so the first visit can take about a minute while the server wakes up.*
 
 ![Home page](docs/screenshots/01-home.png)
 
@@ -365,8 +367,8 @@ The project is set up to run live for free:
 
 | Part | Host | Config in this repo |
 |------|------|--------------------|
-| React website | **Vercel** | `frontend/vercel.json`, `frontend/.env.production` |
-| 4 Spring Boot services | **Render** (Docker) | `render.yaml`, `backend/*/Dockerfile` |
+| React website | **Vercel**: [skillconnect-rho.vercel.app](https://skillconnect-rho.vercel.app) | `frontend/vercel.json`, `frontend/.env.production` |
+| 4 Spring Boot services | **Render** (Docker): API at [skillconnect-shivam-gateway.onrender.com](https://skillconnect-shivam-gateway.onrender.com/api/courses) | `render.yaml`, `backend/*/Dockerfile` |
 | PostgreSQL | **Neon** | `DATABASE_URL` setting |
 
 Step-by-step guide: **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.

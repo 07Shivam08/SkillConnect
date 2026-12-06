@@ -1,5 +1,7 @@
 # Deploying SkillConnect (free, no credit card)
 
+> **Current live deployment:** website **https://skillconnect-rho.vercel.app** · API **https://skillconnect-shivam-gateway.onrender.com** · database on Neon (Singapore).
+
 | Part | Host | Plan |
 |------|------|------|
 | PostgreSQL database | **Neon** – neon.tech | Free |
