@@ -63,7 +63,7 @@ backend/
 database/
   schema.sql        tables
   seed.sql          sample data (admin, student, 12 courses)
-deliverables/       API documentation, test cases and screenshots
+deliverables/       user guide, API documentation, test cases and screenshots
 frontend/
 scripts/            helper scripts to start all backend services
 ```
@@ -182,6 +182,7 @@ The backend tests cover the REST APIs of each service (login, validation, course
 | Frontend source code | [`frontend/`](frontend) |
 | Backend microservices source code | [`backend/`](backend) |
 | Database scripts | [`database/schema.sql`](database/schema.sql), [`database/seed.sql`](database/seed.sql) |
+| User guide | [`deliverables/USER_GUIDE.md`](deliverables/USER_GUIDE.md) |
 | API documentation | [`deliverables/API.md`](deliverables/API.md) |
 | Test cases and results | [`deliverables/TESTING.md`](deliverables/TESTING.md) |
 | Screenshots | [`deliverables/screenshots/`](deliverables/screenshots) |
