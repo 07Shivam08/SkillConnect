@@ -37,11 +37,14 @@ public class GatewayConfig {
                 .build();
     }
 
-    /** Lets the React dev server (and any origin listed in app.cors.allowed-origins) call the API. */
+    /**
+     * Lets the React app call the API. app.cors.allowed-origins is a comma-separated list that may use
+     * wildcards, e.g. "http://localhost:5173,https://skillconnect*.vercel.app" (covers Vercel preview URLs).
+     */
     @Bean
     public CorsWebFilter corsWebFilter(@Value("${app.cors.allowed-origins}") List<String> allowedOrigins) {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(allowedOrigins);
+        config.setAllowedOriginPatterns(allowedOrigins);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         config.setExposedHeaders(List.of("Location"));

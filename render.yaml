@@ -1,0 +1,80 @@
+# ---------------------------------------------------------------------------
+#  Render Blueprint - creates the 4 SkillConnect backend services (free plan).
+#  Render dashboard -> New + -> Blueprint -> pick the SkillConnect repo.
+#  You will be asked once per service for DATABASE_URL (your Neon connection string).
+#  Full guide: docs/DEPLOYMENT.md
+# ---------------------------------------------------------------------------
+
+envVarGroups:
+  - name: skillconnect-backend
+    envVars:
+      - key: JWT_SECRET            # random login-token key shared by all services
+        generateValue: true
+      - key: DB_POOL_SIZE          # Neon's free plan allows few connections
+        value: "3"
+
+services:
+  # ---------- Auth Service ----------
+  - type: web
+    name: skillconnect-shivam-auth
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/auth-service/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /actuator/health
+    envVars:
+      - fromGroup: skillconnect-backend
+      - key: DATABASE_URL
+        sync: false
+
+  # ---------- Course Service ----------
+  - type: web
+    name: skillconnect-shivam-course
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/course-service/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /actuator/health
+    envVars:
+      - fromGroup: skillconnect-backend
+      - key: DATABASE_URL
+        sync: false
+
+  # ---------- Enrollment Service ----------
+  - type: web
+    name: skillconnect-shivam-enrollment
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/enrollment-service/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /actuator/health
+    envVars:
+      - fromGroup: skillconnect-backend
+      - key: DATABASE_URL
+        sync: false
+      - key: COURSE_SERVICE_URL
+        value: https://skillconnect-shivam-course.onrender.com
+      - key: COURSE_SERVICE_TIMEOUT_SECONDS   # a sleeping free service needs up to ~1 min to wake
+        value: "75"
+
+  # ---------- API Gateway (the address the website calls) ----------
+  - type: web
+    name: skillconnect-shivam-gateway
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/api-gateway/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: AUTH_SERVICE_URL
+        value: https://skillconnect-shivam-auth.onrender.com
+      - key: COURSE_SERVICE_URL
+        value: https://skillconnect-shivam-course.onrender.com
+      - key: ENROLLMENT_SERVICE_URL
+        value: https://skillconnect-shivam-enrollment.onrender.com
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://skillconnect*.vercel.app,http://localhost:5173

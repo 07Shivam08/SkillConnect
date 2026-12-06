@@ -7,13 +7,16 @@ import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 
 import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.Optional;
 
 /**
- * Creates and validates the HS256-signed JSON Web Tokens used across SkillConnect.
+ * Creates and validates the HMAC-signed JSON Web Tokens used across SkillConnect.
  * <p>
  * Token claims: {@code sub} = user id, {@code email}, {@code name}, {@code role}.
  */
@@ -25,8 +28,29 @@ public class JwtService {
     private final long expirationMinutes;
 
     public JwtService(JwtProperties properties) {
-        this.key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(properties.secret()));
+        this.key = toKey(properties.secret());
         this.expirationMinutes = properties.expirationMinutes();
+    }
+
+    /**
+     * A Base64 secret of at least 256 bits is used directly. Any other text (for example a value generated
+     * by a hosting provider) is hashed with SHA-256, so every service that shares the text gets the same key.
+     */
+    static SecretKey toKey(String secret) {
+        byte[] bytes;
+        try {
+            bytes = Decoders.BASE64.decode(secret);
+        } catch (RuntimeException notBase64) {
+            bytes = null;
+        }
+        if (bytes == null || bytes.length < 32) {
+            try {
+                bytes = MessageDigest.getInstance("SHA-256").digest(secret.getBytes(StandardCharsets.UTF_8));
+            } catch (NoSuchAlgorithmException e) {
+                throw new IllegalStateException("SHA-256 not available", e);
+            }
+        }
+        return Keys.hmacShaKeyFor(bytes);
     }
 
     public String generateToken(AuthUser user) {

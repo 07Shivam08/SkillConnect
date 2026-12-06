@@ -12,6 +12,8 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/skillconnect}
     username: ${DB_USERNAME:postgres}
     password: ${DB_PASSWORD:postgres}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:5}   # free cloud databases allow only a few connections
   jpa:
     hibernate:
       ddl-auto: update          # creates/updates the "courses" table automatically

@@ -6,6 +6,8 @@ It is a full-stack project:
 
 **React** frontend → **API Gateway** → **Spring Boot microservices** → **Spring Data JPA** → **PostgreSQL**
 
+> 🌐 **Live demo:** *coming soon — being deployed with Vercel (website) + Render (backend) + Neon (PostgreSQL). See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).*
+
 ![Home page](docs/screenshots/01-home.png)
 
 ---
@@ -23,7 +25,8 @@ It is a full-stack project:
 9. [API summary](#api-summary)
 10. [Tests](#tests)
 11. [Requirements checklist](#requirements-checklist)
-12. [Troubleshooting](#troubleshooting)
+12. [Deployment](#deployment)
+13. [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -50,7 +53,7 @@ It is a full-stack project:
 * JWT login, BCrypt-hashed passwords, and STUDENT/ADMIN roles enforced in **every** service
 * The Enrollment Service **calls the Course Service over REST** to confirm a course exists
 * One JSON error format for every API, and friendly messages in the UI
-* 46 automated tests, plus end-to-end flows checked in a real browser
+* 51 automated tests, plus end-to-end flows checked in a real browser
 
 ---
 
@@ -120,6 +123,7 @@ SkillConnect/
 │   ├── course-service/        ← course catalogue + search           (port 8082)
 │   ├── enrollment-service/    ← enrollments, calls course-service   (port 8083)
 │   └── api-gateway/           ← routes /api/** to the right service (port 8080)
+│                                 (each service folder has a Dockerfile)
 ├── frontend/                  ← React app (see frontend/README.md)
 │   └── src/
 │       ├── api/               ← one file per backend service
@@ -133,8 +137,10 @@ SkillConnect/
 ├── docs/
 │   ├── API.md                 ← full API documentation
 │   ├── TESTING.md             ← test cases and results
+│   ├── DEPLOYMENT.md          ← how to put it live (Vercel + Render + Neon)
 │   └── screenshots/           ← screenshots of the major screens
-└── scripts/                   ← start-backend (.ps1 / .sh), stop-backend.sh
+├── scripts/                   ← start-backend (.ps1 / .sh), stop-backend.sh
+└── render.yaml                ← Render Blueprint: creates the 4 backend services
 ```
 
 Each service follows the same layers: `controller` → `service` → `repository` → `entity`, with `dto` request/response classes and a `config` package for security.
@@ -189,6 +195,8 @@ export DB_PASSWORD=your-postgres-password
 | `JWT_EXPIRATION_MINUTES` | `120` | How long a login lasts |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@skillconnect.com` / `Admin@123` | Default admin created on first start |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:5173,...` | Frontend addresses allowed to call the gateway |
+| `DATABASE_URL` | – | A cloud connection string such as `postgresql://user:pass@host/db?sslmode=require` (Neon, Render, Railway). When set, it replaces `DB_URL`, `DB_USERNAME` and `DB_PASSWORD`. |
+| `DB_POOL_SIZE` | `5` | Database connections per service |
 | `VITE_API_URL` (frontend `.env`) | `http://localhost:8080` | Where the React app sends API calls |
 
 **No API keys or paid services are needed.** Everything runs locally.
@@ -297,11 +305,11 @@ Full documentation with request and response examples: **[docs/API.md](docs/API.
 ## Tests
 
 ```bash
-cd backend  && ./mvnw test     # 32 backend tests
+cd backend  && ./mvnw test     # 37 backend tests
 cd frontend && npm test        # 14 frontend tests
 ```
 
-**46 tests, all passing.** Every test case and its result is listed in **[docs/TESTING.md](docs/TESTING.md)**.
+**51 tests, all passing.** Every test case and its result is listed in **[docs/TESTING.md](docs/TESTING.md)**.
 
 | Area | Tests | Highlights |
 |------|------:|-----------|
@@ -309,6 +317,7 @@ cd frontend && npm test        # 14 frontend tests
 | course-service | 7 | create and retrieve, update/delete, search and filter, validation, admin-only writes |
 | enrollment-service | 12 | successful enrollment, duplicate (409), missing course (404), Course Service down (503), privacy, the real HTTP call to the Course Service |
 | api-gateway | 1 | a route for every service |
+| common | 5 | cloud `DATABASE_URL` parsing (Neon format, special characters in passwords, JDBC pass-through) |
 | frontend | 14 | login/register/course form validation, failed and successful login, search, enroll, admin route guard |
 
 ---
@@ -329,7 +338,7 @@ How each item in the project brief is covered.
 | Login form, identity stored, roles, admin-only course management | `AuthContext` (localStorage), route guards, Spring Security rules in each service |
 | Login/Register, course list, details, enroll, My Enrollments, admin page | all built, see [Screenshots](#screenshots) |
 | Form validation, error and success messages | Zod + React Hook Form, server field errors, toasts |
-| ≥ 3 backend API tests | 27 API tests (46 tests in total) |
+| ≥ 3 backend API tests | 27 API tests (51 tests in total) |
 | Optional: Spring Cloud Gateway, JWT | both included |
 | Deliverables: code, DB script, README, API docs, screenshots, test results, Git repo | this repository: `database/`, `docs/API.md`, `docs/screenshots/`, `docs/TESTING.md` |
 
@@ -341,6 +350,20 @@ How each item in the project brief is covered.
 | 2: Course microservice | `backend/course-service`, `database/` |
 | 3: Enrollment and Auth microservices | `backend/enrollment-service`, `backend/auth-service`, `backend/common` |
 | 4: Integration, testing, docs | `backend/api-gateway`, `scripts/`, `docs/`, tests |
+
+---
+
+## Deployment
+
+The project is set up to run live for free:
+
+| Part | Host | Config in this repo |
+|------|------|--------------------|
+| React website | **Vercel** | `frontend/vercel.json`, `frontend/.env.production` |
+| 4 Spring Boot services | **Render** (Docker) | `render.yaml`, `backend/*/Dockerfile` |
+| PostgreSQL | **Neon** | `DATABASE_URL` setting |
+
+Step-by-step guide: **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
 
 ---
 

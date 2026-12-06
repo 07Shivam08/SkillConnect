@@ -1,10 +1,10 @@
 # SkillConnect – Test Cases and Results
 
-**46 automated tests, all passing:** 32 backend and 14 frontend.
+**51 automated tests, all passing:** 37 backend and 14 frontend.
 Last run: 2 Dec 2026 on Windows 11, Java 22 (compiling for Java 21), Node 22.
 
 ```bash
-cd backend  && ./mvnw test     # 32 tests (JUnit 5, Mockito, MockMvc, MockRestServiceServer)
+cd backend  && ./mvnw test     # 37 tests (JUnit 5, Mockito, MockMvc, MockRestServiceServer)
 cd frontend && npm test        # 14 tests (Vitest, Testing Library)
 ```
 
@@ -22,7 +22,7 @@ Backend tests use an in-memory H2 database (PostgreSQL mode), so they need no se
 
 ---
 
-## Backend: 32 tests ✅
+## Backend: 37 tests ✅
 
 ### Auth Service: `AuthControllerIntegrationTest` (8 API tests)
 
@@ -85,6 +85,16 @@ Backend tests use an in-memory H2 database (PostgreSQL mode), so they need no se
 | # | Test | Expected | Result |
 |---|------|----------|--------|
 | 32 | hasARouteForEveryService | routes for auth, course and enrollment services pointing at the configured addresses | ✅ Pass |
+
+### Common module: `DatabaseUrlEnvironmentPostProcessorTest` (5 tests, cloud database settings)
+
+| # | Test | Expected | Result |
+|---|------|----------|--------|
+| 33 | convertsNeonStyleUrl | `postgresql://user:p%40ss:word@host/db?sslmode=require&channel_binding=require` becomes a JDBC URL, user and decoded password | ✅ Pass |
+| 34 | keepsPortAndAcceptsPostgresScheme | `postgres://…:6543/…` keeps the port | ✅ Pass |
+| 35 | jdbcUrlIsUsedAsIs | a `jdbc:` value is used unchanged | ✅ Pass |
+| 36 | overridesApplicationSettingsOnlyWhenSet | nothing changes without `DATABASE_URL`; with it, it wins | ✅ Pass |
+| 37 | rejectsOtherDatabases | `mysql://…` is refused with a clear message | ✅ Pass |
 
 ---
 
