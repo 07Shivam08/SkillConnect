@@ -10,6 +10,10 @@ It is a full-stack project:
 
 ![Home page](docs/screenshots/01-home.png)
 
+> 📘 **New to the project?** Start with the two team guides (PDF):
+> **[Part 1 – What is SkillConnect?](docs/SkillConnect-Part1-What-Is-SkillConnect.pdf)** (plain language, every screen explained) ·
+> **[Part 2 – How we built it](docs/SkillConnect-Part2-How-We-Built-It.pdf)** (tech stack, microservices, why not a monolith, viva questions)
+
 ---
 
 ## Contents
@@ -138,6 +142,8 @@ SkillConnect/
 │   ├── API.md                 ← full API documentation
 │   ├── TESTING.md             ← test cases and results
 │   ├── DEPLOYMENT.md          ← how to put it live (Vercel + Render + Neon)
+│   ├── SkillConnect-Part1-…pdf ← team guide: what the project is
+│   ├── SkillConnect-Part2-…pdf ← team guide: how it is built
 │   └── screenshots/           ← screenshots of the major screens
 ├── scripts/                   ← start-backend (.ps1 / .sh), stop-backend.sh
 └── render.yaml                ← Render Blueprint: creates the 4 backend services
